@@ -546,11 +546,18 @@ export const useChatStore = createPersistStore(
         const messages = session.messages.slice();
         const totalMessageCount = session.messages.length;
 
-        // in-context prompts
+        // in-context prompts: split system persona prompts from few-shot dialogue examples
         const contextPrompts = session.mask.context.slice();
+        const maskSystemPrompts = contextPrompts.filter(
+          (m) => m.role === "system",
+        );
+        const maskDialoguePrompts = contextPrompts.filter(
+          (m) => m.role !== "system",
+        );
 
-        // system prompts, to get close to OpenAI Web ChatGPT
+        // Only inject default ChatGPT system prompt if the mask has no system prompt of its own
         const shouldInjectSystemPrompts =
+          maskSystemPrompts.length === 0 &&
           modelConfig.enableInjectSystemPrompts &&
           (session.mask.modelConfig.model.startsWith("gpt-") ||
             session.mask.modelConfig.model.startsWith("chatgpt-"));
@@ -560,34 +567,31 @@ export const useChatStore = createPersistStore(
           ? await getMcpSystemPrompt(useAccessStore.getState().accessCode)
           : "";
 
-        var systemPrompts: ChatMessage[] = [];
+        const systemParts: string[] = [];
 
-        if (shouldInjectSystemPrompts) {
-          systemPrompts = [
-            createMessage({
-              role: "system",
-              content:
-                fillTemplateWith("", {
-                  ...modelConfig,
-                  template: DEFAULT_SYSTEM_TEMPLATE,
-                }) + mcpSystemPrompt,
-            }),
-          ];
-        } else if (mcpEnabled) {
-          systemPrompts = [
-            createMessage({
-              role: "system",
-              content: mcpSystemPrompt,
-            }),
-          ];
+        // 1. Highest priority: Mask/Profile system prompt(s)
+        for (const msg of maskSystemPrompts) {
+          const text = getMessageTextContent(msg).trim();
+          if (text) {
+            systemParts.push(text);
+          }
         }
 
-        if (shouldInjectSystemPrompts || mcpEnabled) {
-          console.log(
-            "[Global System Prompt] ",
-            systemPrompts.at(0)?.content ?? "empty",
+        // 2. Fallback global system prompt only when no mask system prompt is defined
+        if (shouldInjectSystemPrompts) {
+          systemParts.push(
+            fillTemplateWith("", {
+              ...modelConfig,
+              template: DEFAULT_SYSTEM_TEMPLATE,
+            }),
           );
         }
+
+        // 3. Optional MCP tools instructions
+        if (mcpEnabled && mcpSystemPrompt) {
+          systemParts.push(mcpSystemPrompt);
+        }
+
         const memoryPrompt = get().getMemoryPrompt();
         // long term memory
         const shouldSendLongTermMemory =
@@ -595,8 +599,27 @@ export const useChatStore = createPersistStore(
           session.memoryPrompt &&
           session.memoryPrompt.length > 0 &&
           session.lastSummarizeIndex > clearContextIndex;
-        const longTermMemoryPrompts =
-          shouldSendLongTermMemory && memoryPrompt ? [memoryPrompt] : [];
+
+        // 4. Append summarized memory AFTER the profile inside the same system block
+        if (shouldSendLongTermMemory && memoryPrompt) {
+          const memoryText = getMessageTextContent(memoryPrompt).trim();
+          if (memoryText) {
+            systemParts.push(
+              `[Prior Conversation Summary — preserve the persona and rules above]\n${memoryText}`,
+            );
+          }
+        }
+
+        const consolidatedSystemPrompts: ChatMessage[] =
+          systemParts.length > 0
+            ? [
+                createMessage({
+                  role: "system",
+                  content: systemParts.join("\n\n"),
+                }),
+              ]
+            : [];
+
         const longTermMemoryStartIndex = session.lastSummarizeIndex;
 
         // short term memory
@@ -605,24 +628,22 @@ export const useChatStore = createPersistStore(
           totalMessageCount - modelConfig.historyMessageCount,
         );
 
-        // lets concat send messages, including 4 parts:
-        // 0. system prompt: to get close to OpenAI Web ChatGPT
-        // 1. long term memory: summarized memory messages
-        // 2. pre-defined in-context prompts
-        // 3. short term memory: latest n messages
-        // 4. newest input message
         const memoryStartIndex = shouldSendLongTermMemory
           ? Math.min(longTermMemoryStartIndex, shortTermMemoryStartIndex)
           : shortTermMemoryStartIndex;
         // and if user has cleared history messages, we should exclude the memory too.
         const contextStartIndex = Math.max(clearContextIndex, memoryStartIndex);
-        const maxTokenThreshold = modelConfig.max_tokens;
+        // Decouple input history budget from output max_tokens to avoid premature truncation
+        const maxHistoryTokenThreshold = Math.max(
+          modelConfig.max_tokens || 4000,
+          32000,
+        );
 
         // get recent messages as much as possible
         const reversedRecentMessages = [];
         for (
           let i = totalMessageCount - 1, tokenCount = 0;
-          i >= contextStartIndex && tokenCount < maxTokenThreshold;
+          i >= contextStartIndex && tokenCount < maxHistoryTokenThreshold;
           i -= 1
         ) {
           const msg = messages[i];
@@ -630,11 +651,14 @@ export const useChatStore = createPersistStore(
           tokenCount += estimateTokenLength(getMessageTextContent(msg));
           reversedRecentMessages.push(msg);
         }
-        // concat all messages
+
+        // Final order:
+        // 1. Single consolidated system message (Profile -> optional MCP -> optional memory summary)
+        // 2. Mask few-shot dialogue examples (user/assistant)
+        // 3. Recent conversation messages
         const recentMessages = [
-          ...systemPrompts,
-          ...longTermMemoryPrompts,
-          ...contextPrompts,
+          ...consolidatedSystemPrompts,
+          ...maskDialoguePrompts,
           ...reversedRecentMessages.reverse(),
         ];
 

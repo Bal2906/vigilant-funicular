@@ -1,5 +1,6 @@
-import tauriConfig from "../../src-tauri/tauri.conf.json";
 import { DEFAULT_INPUT_TEMPLATE } from "../constant";
+
+const APP_VERSION = "2.16.1";
 
 export const getBuildConfig = () => {
   if (typeof process === "undefined") {
@@ -10,7 +11,7 @@ export const getBuildConfig = () => {
 
   const buildMode = process.env.BUILD_MODE ?? "standalone";
   const isApp = !!process.env.BUILD_APP;
-  const version = "v" + tauriConfig.package.version;
+  const version = "v" + APP_VERSION;
 
   const commitInfo = (() => {
     try {
