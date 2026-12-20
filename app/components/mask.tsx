@@ -31,19 +31,21 @@ import {
   Popover,
   Select,
   showConfirm,
+  showToast,
 } from "./ui-lib";
 import { Avatar, AvatarPicker } from "./emoji";
 import Locale, { AllLangs, ALL_LANG_OPTIONS, Lang } from "../locales";
 import { useNavigate } from "react-router-dom";
 
 import chatStyle from "./chat.module.scss";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   copyToClipboard,
   downloadAs,
   getMessageImages,
   readFromFile,
 } from "../utils";
+import { estimateTokenLength } from "../utils/token";
 import { Updater } from "../typing";
 import { ModelConfigList } from "./model-config";
 import { FileName, Path } from "../constant";
@@ -63,6 +65,32 @@ function reorder<T>(list: T[], startIndex: number, endIndex: number): T[] {
   const [removed] = result.splice(startIndex, 1);
   result.splice(endIndex, 0, removed);
   return result;
+}
+
+function extractProfileName(content: string, fileName: string): string {
+  const nameFieldMatch = content.match(
+    /(?:nombre\s+completo[^:\n]*|nombre)\s*:\*{0,2}\s*([^\n.,;]+)/i,
+  );
+  if (nameFieldMatch?.[1]) {
+    const cleaned = nameFieldMatch[1].replace(/\*/g, "").trim();
+    if (cleaned.length >= 2 && cleaned.length <= 60) {
+      return cleaned;
+    }
+  }
+
+  const baseName = fileName
+    .replace(/\.(md|markdown|txt)$/i, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  if (baseName) {
+    return baseName.replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  return "Personaje";
+}
+
+function formatTokenCount(tokens: number): string {
+  return Math.round(tokens).toLocaleString();
 }
 
 export function MaskAvatar(props: { avatar: string; model?: ModelType }) {
@@ -109,6 +137,14 @@ export function MaskConfig(props: {
           const context = props.mask.context.slice();
           updater(context);
           props.updateMask((mask) => (mask.context = context));
+        }}
+        onImportProfile={(suggestedName) => {
+          props.updateMask((mask) => {
+            if (!mask.name || mask.name === Locale.Store.DefaultTopic) {
+              mask.name = suggestedName;
+            }
+            mask.hideContext = true;
+          });
         }}
       />
 
@@ -287,6 +323,8 @@ function ContextPromptItem(props: {
 }) {
   const [focusingInput, setFocusingInput] = useState(false);
   const roleMeta = ROLE_META[props.prompt.role] ?? ROLE_META.user;
+  const textContent = getMessageTextContent(props.prompt);
+  const tokenCount = estimateTokenLength(textContent);
   const rows =
     props.prompt.role === "system"
       ? focusingInput
@@ -349,16 +387,21 @@ function ContextPromptItem(props: {
           </span>
         </div>
 
-        <IconButton
-          icon={<DeleteIcon />}
-          className={chatStyle["context-delete-button"]}
-          onClick={() => props.remove()}
-          bordered
-        />
+        <div className={chatStyle["context-prompt-card-right"]}>
+          <span className={chatStyle["context-token-badge"]}>
+            ~{formatTokenCount(tokenCount)} tok
+          </span>
+          <IconButton
+            icon={<DeleteIcon />}
+            className={chatStyle["context-delete-button"]}
+            onClick={() => props.remove()}
+            bordered
+          />
+        </div>
       </div>
 
       <Input
-        value={getMessageTextContent(props.prompt)}
+        value={textContent}
         type="text"
         placeholder={roleMeta.placeholder}
         className={chatStyle["context-content"]}
@@ -384,8 +427,15 @@ function ContextPromptItem(props: {
 export function ContextPrompts(props: {
   context: ChatMessage[];
   updateContext: (updater: (context: ChatMessage[]) => void) => void;
+  onImportProfile?: (suggestedName: string) => void;
 }) {
   const context = props.context;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const totalTokens = context.reduce(
+    (sum, item) => sum + estimateTokenLength(getMessageTextContent(item)),
+    0,
+  );
 
   const addContextPrompt = (prompt: ChatMessage, i: number) => {
     props.updateContext((context) => context.splice(i, 0, prompt));
@@ -438,9 +488,71 @@ export function ContextPrompts(props: {
     );
   };
 
+  const handleImportMarkdown = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = (await file.text()).trim();
+      if (!text) return;
+      const suggestedName = extractProfileName(text, file.name);
+      props.updateContext((ctx) => {
+        const existingSystemIdx = ctx.findIndex((m) => m.role === "system");
+        if (existingSystemIdx >= 0) {
+          ctx[existingSystemIdx] = {
+            ...ctx[existingSystemIdx],
+            content: text,
+          };
+        } else {
+          ctx.unshift(
+            createMessage({
+              role: "system",
+              content: text,
+              date: new Date().toLocaleString(),
+            }),
+          );
+        }
+      });
+      props.onImportProfile?.(suggestedName);
+      showToast(
+        `Perfil "${suggestedName}" importado (~${formatTokenCount(
+          estimateTokenLength(text),
+        )} tokens)`,
+      );
+    } finally {
+      e.target.value = "";
+    }
+  };
+
   return (
     <>
       <div className={chatStyle["context-prompt"]} style={{ marginBottom: 20 }}>
+        <div className={chatStyle["context-prompt-toolbar"]}>
+          <div className={chatStyle["context-prompt-stats"]}>
+            <span className={chatStyle["context-prompt-stats-title"]}>
+              Contexto del personaje
+            </span>
+            <span className={chatStyle["context-token-badge"]}>
+              ~{formatTokenCount(totalTokens)} tokens · {context.length}{" "}
+              {context.length === 1 ? "bloque" : "bloques"}
+            </span>
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".md,.markdown,.txt"
+            style={{ display: "none" }}
+            onChange={handleImportMarkdown}
+          />
+          <IconButton
+            icon={<UploadIcon />}
+            text="Importar .md / .txt"
+            bordered
+            onClick={() => fileInputRef.current?.click()}
+          />
+        </div>
+
         <DragDropContext onDragEnd={onDragEnd}>
           <Droppable droppableId="context-prompt-list">
             {(provided) => (
@@ -651,6 +763,43 @@ export function MaskPage() {
                 </option>
               ))}
             </Select>
+
+            <IconButton
+              className={styles["mask-create"]}
+              icon={<UploadIcon />}
+              text="Importar .md"
+              bordered
+              onClick={() => {
+                const input = document.createElement("input");
+                input.type = "file";
+                input.accept = ".md,.markdown,.txt";
+                input.onchange = async () => {
+                  const file = input.files?.[0];
+                  if (!file) return;
+                  const text = (await file.text()).trim();
+                  if (!text) return;
+                  const name = extractProfileName(text, file.name);
+                  const createdMask = maskStore.create({
+                    name,
+                    hideContext: true,
+                    context: [
+                      createMessage({
+                        role: "system",
+                        content: text,
+                        date: new Date().toLocaleString(),
+                      }),
+                    ],
+                  });
+                  setEditingMaskId(createdMask.id);
+                  showToast(
+                    `Personaje "${name}" importado (~${formatTokenCount(
+                      estimateTokenLength(text),
+                    )} tokens)`,
+                  );
+                };
+                input.click();
+              }}
+            />
 
             <IconButton
               className={styles["mask-create"]}

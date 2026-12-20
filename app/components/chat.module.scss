@@ -148,6 +148,50 @@
   display: flex;
   flex-direction: column;
 
+  .context-prompt-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background-color: var(--gray);
+    border: var(--border-in-light);
+    border-radius: 12px;
+  }
+
+  .context-prompt-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .context-prompt-stats-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--black);
+  }
+
+  .context-prompt-card-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .context-token-badge {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted-text);
+    background-color: var(--white);
+    border: var(--border-in-light);
+    border-radius: 9999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
   .context-prompt-insert {
     display: flex;
     justify-content: center;

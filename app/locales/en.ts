@@ -62,7 +62,7 @@ const en: LocaleType = {
     },
     Commands: {
       new: "Start a new chat",
-      newm: "Start a new chat with mask",
+      newm: "Start a new chat with character",
       next: "Next Chat",
       prev: "Previous Chat",
       clear: "Clear Context",
@@ -78,7 +78,7 @@ const en: LocaleType = {
         dark: "Dark Theme",
       },
       Prompt: "Prompts",
-      Masks: "Masks",
+      Masks: "Characters",
       Clear: "Clear Context",
       Settings: "Settings",
       UploadImage: "Upload Images",
@@ -97,7 +97,7 @@ const en: LocaleType = {
     StopSpeak: "Stop Speak",
     Config: {
       Reset: "Reset to Default",
-      SaveAs: "Save as Mask",
+      SaveAs: "Save as Character",
     },
     IsContext: "Contextual Prompt",
     ShortcutKey: {
@@ -262,18 +262,18 @@ const en: LocaleType = {
 
       LocalState: "Local Data",
       Overview: (overview: any) => {
-        return `${overview.chat} chats，${overview.message} messages，${overview.prompt} prompts，${overview.mask} masks`;
+        return `${overview.chat} chats，${overview.message} messages，${overview.prompt} prompts，${overview.mask} characters`;
       },
       ImportFailed: "Failed to import from file",
     },
     Mask: {
       Splash: {
-        Title: "Mask Splash Screen",
-        SubTitle: "Show a mask splash screen before starting new chat",
+        Title: "Character Splash Screen",
+        SubTitle: "Show a character picker screen before starting a new chat",
       },
       Builtin: {
-        Title: "Hide Builtin Masks",
-        SubTitle: "Hide builtin masks in mask list",
+        Title: "Hide Builtin Templates",
+        SubTitle: "Hide builtin generic templates in character list",
       },
     },
     Prompt: {
@@ -731,12 +731,12 @@ const en: LocaleType = {
     },
   },
   Mask: {
-    Name: "Mask",
+    Name: "Characters",
     Page: {
-      Title: "Prompt Template",
-      SubTitle: (count: number) => `${count} prompt templates`,
-      Search: "Search Templates",
-      Create: "Create",
+      Title: "Characters",
+      SubTitle: (count: number) => `${count} characters`,
+      Search: "Search Characters",
+      Create: "New Character",
     },
     Item: {
       Info: (count: number) => `${count} prompts`,
@@ -748,21 +748,22 @@ const en: LocaleType = {
     },
     EditModal: {
       Title: (readonly: boolean) =>
-        `Edit Prompt Template ${readonly ? "(readonly)" : ""}`,
-      Download: "Download",
+        `Edit Character ${readonly ? "(readonly)" : ""}`,
+      Download: "Download JSON",
       Clone: "Clone",
     },
     Config: {
-      Avatar: "Bot Avatar",
-      Name: "Bot Name",
+      Avatar: "Character Avatar",
+      Name: "Character Name",
       Sync: {
         Title: "Use Global Config",
         SubTitle: "Use global config in this chat",
         Confirm: "Confirm to override custom config with global config?",
       },
       HideContext: {
-        Title: "Hide Context Prompts",
-        SubTitle: "Do not show in-context prompts in chat",
+        Title: "Hide Profile in Chat",
+        SubTitle:
+          "Keep profile prompts hidden in chat view while still sending them",
       },
       Artifacts: {
         Title: "Enable Artifacts",
@@ -774,8 +775,8 @@ const en: LocaleType = {
           "Automatically collapse/expand overly long code blocks when CodeFold is enabled",
       },
       Share: {
-        Title: "Share This Mask",
-        SubTitle: "Generate a link to this mask",
+        Title: "Share Character",
+        SubTitle: "Generate a link to this character",
         Action: "Copy Link",
       },
     },
@@ -783,9 +784,9 @@ const en: LocaleType = {
   NewChat: {
     Return: "Return",
     Skip: "Just Start",
-    Title: "Pick a Mask",
-    SubTitle: "Chat with the Soul behind the Mask",
-    More: "Find More",
+    Title: "Pick a Character",
+    SubTitle: "Choose a character to start your conversation",
+    More: "View All",
     NotShow: "Never Show Again",
     ConfirmNoShow: "Confirm to disable？You can enable it in settings later.",
   },

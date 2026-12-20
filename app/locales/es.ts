@@ -60,7 +60,7 @@ const es: PartialLocaleType = {
     },
     Commands: {
       new: "Nueva conversación",
-      newm: "Nueva conversación desde la máscara",
+      newm: "Nueva conversación con personaje",
       next: "Siguiente conversación",
       prev: "Conversación anterior",
       clear: "Limpiar contexto",
@@ -75,7 +75,7 @@ const es: PartialLocaleType = {
         dark: "Modo oscuro",
       },
       Prompt: "Comandos rápidos",
-      Masks: "Todas las máscaras",
+      Masks: "Personajes",
       Clear: "Limpiar chat",
       Settings: "Configuración de conversación",
       UploadImage: "Subir imagen",
@@ -94,7 +94,7 @@ const es: PartialLocaleType = {
     Send: "Enviar",
     Config: {
       Reset: "Borrar memoria",
-      SaveAs: "Guardar como máscara",
+      SaveAs: "Guardar como personaje",
     },
     IsContext: "Prompt predeterminado",
   },
@@ -110,8 +110,8 @@ const es: PartialLocaleType = {
       SubTitle: "Puedes exportar como texto Markdown o imagen PNG",
     },
     IncludeContext: {
-      Title: "Incluir contexto de máscara",
-      SubTitle: "Mostrar contexto de máscara en los mensajes",
+      Title: "Incluir perfil del personaje",
+      SubTitle: "Mostrar el contexto del personaje en los mensajes exportados",
     },
     Steps: {
       Select: "Seleccionar",
@@ -248,20 +248,20 @@ const es: PartialLocaleType = {
 
       LocalState: "Datos locales",
       Overview: (overview: any) => {
-        return `${overview.chat} conversaciones, ${overview.message} mensajes, ${overview.prompt} prompts, ${overview.mask} máscaras`;
+        return `${overview.chat} conversaciones, ${overview.message} mensajes, ${overview.prompt} prompts, ${overview.mask} personajes`;
       },
       ImportFailed: "Importación fallida",
     },
     Mask: {
       Splash: {
-        Title: "Pantalla de inicio de máscara",
+        Title: "Pantalla de inicio de personajes",
         SubTitle:
-          "Mostrar la pantalla de inicio de la máscara al iniciar un nuevo chat",
+          "Mostrar la pantalla de selección de personajes al iniciar un nuevo chat",
       },
       Builtin: {
-        Title: "Ocultar máscaras integradas",
+        Title: "Ocultar personajes integrados",
         SubTitle:
-          "Ocultar las máscaras integradas en todas las listas de máscaras",
+          "Ocultar las plantillas genéricas integradas en la lista de personajes",
       },
     },
     Prompt: {
@@ -532,16 +532,16 @@ const es: PartialLocaleType = {
     },
   },
   Mask: {
-    Name: "Máscara",
+    Name: "Personajes",
     Page: {
-      Title: "Máscaras de rol predefinidas",
-      SubTitle: (count: number) => `${count} definiciones de rol predefinidas`,
-      Search: "Buscar máscara de rol",
-      Create: "Crear nuevo",
+      Title: "Personajes",
+      SubTitle: (count: number) => `${count} personajes disponibles`,
+      Search: "Buscar personaje",
+      Create: "Nuevo personaje",
     },
     Item: {
-      Info: (count: number) => `Contiene ${count} conversaciones predefinidas`,
-      Chat: "Chat",
+      Info: (count: number) => `${count} bloques de contexto`,
+      Chat: "Chatear",
       View: "Ver",
       Edit: "Editar",
       Delete: "Eliminar",
@@ -549,13 +549,13 @@ const es: PartialLocaleType = {
     },
     EditModal: {
       Title: (readonly: boolean) =>
-        `Editar máscara predefinida ${readonly ? "（solo lectura）" : ""}`,
-      Download: "Descargar predefinido",
-      Clone: "Clonar predefinido",
+        `Configurar personaje ${readonly ? "（solo lectura）" : ""}`,
+      Download: "Descargar JSON",
+      Clone: "Clonar personaje",
     },
     Config: {
-      Avatar: "Avatar del rol",
-      Name: "Nombre del rol",
+      Avatar: "Avatar del personaje",
+      Name: "Nombre del personaje",
       Sync: {
         Title: "Usar configuración global",
         SubTitle:
@@ -564,13 +564,13 @@ const es: PartialLocaleType = {
           "La configuración personalizada de la conversación actual se sobrescribirá automáticamente, ¿confirmar habilitar la configuración global?",
       },
       HideContext: {
-        Title: "Ocultar conversaciones predefinidas",
+        Title: "Ocultar perfil en el chat",
         SubTitle:
-          "Las conversaciones predefinidas ocultas no aparecerán en la interfaz de chat",
+          "El perfil se envía siempre al modelo pero no ocupa espacio visible en la conversación",
       },
       Share: {
-        Title: "Compartir esta máscara",
-        SubTitle: "Generar un enlace directo a esta máscara",
+        Title: "Compartir personaje",
+        SubTitle: "Generar un enlace directo a este personaje",
         Action: "Copiar enlace",
       },
     },
@@ -581,9 +581,9 @@ const es: PartialLocaleType = {
     NotShow: "No mostrar más",
     ConfirmNoShow:
       "¿Confirmar desactivación? Puedes reactivar en la configuración en cualquier momento.",
-    Title: "Selecciona una máscara",
-    SubTitle: "Comienza ahora y colisiona con la mente detrás de la máscara",
-    More: "Ver todo",
+    Title: "Selecciona un personaje",
+    SubTitle: "Elige un personaje para iniciar la conversación",
+    More: "Ver todos",
   },
 
   URLCommand: {
