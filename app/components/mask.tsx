@@ -294,7 +294,7 @@ function ContextPromptItem(props: {
         value={getMessageTextContent(props.prompt)}
         type="text"
         className={chatStyle["context-content"]}
-        rows={focusingInput ? 5 : 1}
+        rows={focusingInput ? 12 : 3}
         onFocus={() => setFocusingInput(true)}
         onBlur={() => {
           setFocusingInput(false);
@@ -640,6 +640,7 @@ export function MaskPage() {
         <div className="modal-mask">
           <Modal
             title={Locale.Mask.EditModal.Title(editingMask?.builtin)}
+            defaultMax={true}
             onClose={closeMaskModal}
             actions={[
               <IconButton

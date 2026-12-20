@@ -173,6 +173,7 @@ export function SessionConfigModel(props: { onClose: () => void }) {
     <div className="modal-mask">
       <Modal
         title={Locale.Context.Edit}
+        defaultMax={true}
         onClose={() => props.onClose()}
         actions={[
           <IconButton
