@@ -5,14 +5,27 @@
   position: relative;
   min-height: 56px;
   box-sizing: border-box;
+  flex-shrink: 0;
 
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+
+  @media only screen and (max-width: 1024px) {
+    padding: 10px 16px;
+  }
+
+  @media only screen and (max-width: 600px) {
+    padding: 8px 12px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    min-height: 52px;
+  }
 }
 
 .window-header-title {
-  max-width: calc(100% - 120px);
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
 
   .window-header-main-title {
@@ -23,13 +36,16 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     display: block;
-    max-width: 50vw;
+    max-width: 100%;
   }
 
   .window-header-sub-title {
     font-size: 12px;
     color: var(--muted-text);
     margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -37,6 +53,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
+
+  @media only screen and (max-width: 600px) {
+    gap: 4px;
+  }
 }
 
 .window-action-button:not(:first-child) {

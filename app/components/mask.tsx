@@ -257,6 +257,28 @@ export function MaskConfig(props: {
   );
 }
 
+const ROLE_META: Record<
+  string,
+  { label: string; hint: string; placeholder: string }
+> = {
+  system: {
+    label: "System",
+    hint: "Perfil y reglas del personaje",
+    placeholder:
+      "Define aquí la personalidad, historia, tono y reglas del personaje...",
+  },
+  user: {
+    label: "User",
+    hint: "Ejemplo de mensaje tuyo",
+    placeholder: "Escribe un ejemplo de mensaje del usuario...",
+  },
+  assistant: {
+    label: "Assistant",
+    hint: "Ejemplo de respuesta del personaje",
+    placeholder: "Escribe cómo debería responder el personaje...",
+  },
+};
+
 function ContextPromptItem(props: {
   index: number;
   prompt: ChatMessage;
@@ -264,37 +286,83 @@ function ContextPromptItem(props: {
   remove: () => void;
 }) {
   const [focusingInput, setFocusingInput] = useState(false);
+  const roleMeta = ROLE_META[props.prompt.role] ?? ROLE_META.user;
+  const rows =
+    props.prompt.role === "system"
+      ? focusingInput
+        ? 12
+        : 6
+      : focusingInput
+      ? 6
+      : 3;
 
   return (
-    <div className={chatStyle["context-prompt-row"]}>
-      {!focusingInput && (
-        <>
-          <div className={chatStyle["context-drag"]}>
+    <div
+      className={clsx(
+        chatStyle["context-prompt-card"],
+        chatStyle[`context-prompt-card-${props.prompt.role}`],
+      )}
+    >
+      <div className={chatStyle["context-prompt-card-header"]}>
+        <div className={chatStyle["context-prompt-card-left"]}>
+          <div
+            className={chatStyle["context-drag"]}
+            title="Arrastrar para reordenar"
+          >
             <DragIcon />
           </div>
-          <Select
-            value={props.prompt.role}
-            className={chatStyle["context-role"]}
-            onChange={(e) =>
-              props.update({
-                ...props.prompt,
-                role: e.target.value as any,
-              })
-            }
+          <div
+            className={chatStyle["context-role-pills"]}
+            role="radiogroup"
+            aria-label="Role"
           >
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </Select>
-        </>
-      )}
+            {ROLES.map((r) => {
+              const isActive = props.prompt.role === r;
+              const meta = ROLE_META[r];
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  className={clsx(
+                    chatStyle["context-role-pill"],
+                    chatStyle[`context-role-pill-${r}`],
+                    {
+                      [chatStyle["context-role-pill-active"]]: isActive,
+                    },
+                  )}
+                  onClick={() =>
+                    props.update({
+                      ...props.prompt,
+                      role: r as any,
+                    })
+                  }
+                >
+                  {meta?.label ?? r}
+                </button>
+              );
+            })}
+          </div>
+          <span className={chatStyle["context-role-hint"]}>
+            {roleMeta.hint}
+          </span>
+        </div>
+
+        <IconButton
+          icon={<DeleteIcon />}
+          className={chatStyle["context-delete-button"]}
+          onClick={() => props.remove()}
+          bordered
+        />
+      </div>
+
       <Input
         value={getMessageTextContent(props.prompt)}
         type="text"
+        placeholder={roleMeta.placeholder}
         className={chatStyle["context-content"]}
-        rows={focusingInput ? 12 : 3}
+        rows={rows}
         onFocus={() => setFocusingInput(true)}
         onBlur={() => {
           setFocusingInput(false);
@@ -309,14 +377,6 @@ function ContextPromptItem(props: {
           })
         }
       />
-      {!focusingInput && (
-        <IconButton
-          icon={<DeleteIcon />}
-          className={chatStyle["context-delete-button"]}
-          onClick={() => props.remove()}
-          bordered
-        />
-      )}
     </div>
   );
 }
@@ -364,6 +424,20 @@ export function ContextPrompts(props: {
     });
   };
 
+  const addWithRole = (
+    role: "system" | "user" | "assistant",
+    index: number,
+  ) => {
+    addContextPrompt(
+      createMessage({
+        role,
+        content: "",
+        date: new Date().toLocaleString(),
+      }),
+      index,
+    );
+  };
+
   return (
     <>
       <div className={chatStyle["context-prompt"]} style={{ marginBottom: 20 }}>
@@ -392,14 +466,9 @@ export function ContextPrompts(props: {
                         <div
                           className={chatStyle["context-prompt-insert"]}
                           onClick={() => {
-                            addContextPrompt(
-                              createMessage({
-                                role: "user",
-                                content: "",
-                                date: new Date().toLocaleString(),
-                              }),
-                              i + 1,
-                            );
+                            const nextRole =
+                              c.role === "user" ? "assistant" : "user";
+                            addWithRole(nextRole, i + 1);
                           }}
                         >
                           <AddIcon />
@@ -414,26 +483,41 @@ export function ContextPrompts(props: {
           </Droppable>
         </DragDropContext>
 
-        {props.context.length === 0 && (
-          <div className={chatStyle["context-prompt-row"]}>
-            <IconButton
-              icon={<AddIcon />}
-              text={Locale.Context.Add}
-              bordered
-              className={chatStyle["context-prompt-button"]}
-              onClick={() =>
-                addContextPrompt(
-                  createMessage({
-                    role: "user",
-                    content: "",
-                    date: "",
-                  }),
-                  props.context.length,
-                )
-              }
-            />
-          </div>
-        )}
+        <div className={chatStyle["context-prompt-add-bar"]}>
+          <button
+            type="button"
+            className={clsx(
+              chatStyle["context-add-pill"],
+              chatStyle["context-add-pill-system"],
+            )}
+            onClick={() => addWithRole("system", props.context.length)}
+          >
+            <AddIcon />
+            <span>System (Perfil)</span>
+          </button>
+          <button
+            type="button"
+            className={clsx(
+              chatStyle["context-add-pill"],
+              chatStyle["context-add-pill-user"],
+            )}
+            onClick={() => addWithRole("user", props.context.length)}
+          >
+            <AddIcon />
+            <span>User (Ejemplo)</span>
+          </button>
+          <button
+            type="button"
+            className={clsx(
+              chatStyle["context-add-pill"],
+              chatStyle["context-add-pill-assistant"],
+            )}
+            onClick={() => addWithRole("assistant", props.context.length)}
+          >
+            <AddIcon />
+            <span>Assistant (Ejemplo)</span>
+          </button>
+        </div>
       </div>
     </>
   );

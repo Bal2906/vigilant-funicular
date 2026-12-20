@@ -106,12 +106,17 @@
   display: none;
 }
 
+@media only screen and (min-width: 601px) and (max-width: 1024px) {
+  .sidebar {
+    padding: 10px;
+  }
+}
+
 @media only screen and (max-width: 600px) {
   .container {
     min-height: unset;
     min-width: unset;
     max-height: unset;
-    min-width: unset;
     border: 0;
     border-radius: 0;
   }
@@ -121,16 +126,31 @@
     left: -100%;
     z-index: 1000;
     height: var(--full-height);
-    transition: all ease 0.3s;
+    padding: 14px;
+    padding-top: max(14px, env(safe-area-inset-top));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: none;
+    border-right: none;
   }
 
   .sidebar-show {
     left: 0;
   }
 
+  .chat-item {
+    padding: 12px 14px;
+    margin-bottom: 6px;
+  }
+
   .mobile {
     display: block;
+  }
+}
+
+@media (hover: none) {
+  .chat-item > .chat-item-delete {
+    opacity: 0.45;
   }
 }
 

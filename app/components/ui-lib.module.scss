@@ -38,14 +38,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 40px;
+  gap: 12px;
+  min-height: 44px;
   border-bottom: var(--border-in-light);
-  padding: 10px 20px;
-  animation: slide-in ease 0.6s;
+  padding: 12px 18px;
+  animation: slide-in ease 0.4s;
 
   .list-header {
     display: flex;
     align-items: center;
+    min-width: 0;
 
     .list-icon {
       margin-right: 10px;
@@ -53,12 +55,14 @@
 
     .list-item-title {
       font-size: 14px;
-      font-weight: bolder;
+      font-weight: 600;
     }
 
     .list-item-sub-title {
       font-size: 12px;
       font-weight: normal;
+      color: var(--muted-text);
+      margin-top: 2px;
     }
   }
 
@@ -74,15 +78,26 @@
       }
     }
   }
+
+  @media only screen and (max-width: 600px) {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .list-header {
+      flex: 1 1 auto;
+    }
+  }
 }
 
 .list {
   border: var(--border-in-light);
-  border-radius: 10px;
+  border-radius: 14px;
   box-shadow: var(--card-shadow);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   animation: slide-in ease 0.3s;
   background: var(--white);
+  overflow: hidden;
 }
 
 .list .list-item:last-child {
@@ -103,7 +118,7 @@
   &-max {
     width: 100vw;
     max-width: 100vw;
-    height: 100vh;
+    height: var(--full-height);
     border-radius: 0;
     display: flex;
     flex-direction: column;
@@ -111,6 +126,42 @@
     .modal-content {
       max-height: unset !important;
       flex-grow: 1;
+      padding: 20px 24px 32px;
+
+      & > * {
+        max-width: 920px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      @media only screen and (max-width: 1024px) {
+        padding: 16px 18px 28px;
+      }
+
+      @media only screen and (max-width: 600px) {
+        padding: 14px 12px 24px;
+      }
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      padding-top: max(14px, env(safe-area-inset-top));
+
+      @media only screen and (max-width: 600px) {
+        padding: 12px 14px;
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      box-shadow: none;
+
+      @media only screen and (max-width: 600px) {
+        padding: 10px 14px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+      }
     }
   }
 
