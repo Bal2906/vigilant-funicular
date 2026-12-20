@@ -4,9 +4,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 8px 10px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
   overflow: hidden;
   user-select: none;
   outline: none;
@@ -22,8 +22,18 @@
     background-color: var(--primary);
     color: white;
 
+    svg {
+      filter: none !important;
+    }
+
     path {
       fill: white !important;
+    }
+
+    &:hover,
+    &:focus {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
     }
   }
 
@@ -42,8 +52,9 @@
     }
   }
 
-  &:hover,
-  &:focus {
+  &:not(.primary):not(.danger):hover,
+  &:not(.primary):not(.danger):focus {
+    background-color: var(--hover-color);
     border-color: var(--primary);
   }
 }

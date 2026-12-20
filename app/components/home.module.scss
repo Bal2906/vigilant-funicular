@@ -1,13 +1,12 @@
 @mixin container {
   background-color: var(--white);
-  border: var(--border-in-light);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   color: var(--black);
-  background-color: var(--white);
-  min-width: 600px;
-  min-height: 370px;
-  max-width: 1200px;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100vw;
 
   display: flex;
   overflow: hidden;
@@ -41,23 +40,25 @@
   top: 0;
   width: var(--sidebar-width);
   box-sizing: border-box;
-  padding: 20px;
+  padding: 12px;
   background-color: var(--second);
   display: flex;
   flex-direction: column;
-  box-shadow: inset -2px 0px 2px 0px rgb(0, 0, 0, 0.05);
+  border-right: var(--border-in-light);
+  box-shadow: none;
   position: relative;
   transition: width ease 0.05s;
 
   .sidebar-header-bar {
     display: flex;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 12px;
 
     .sidebar-bar-button {
       flex-grow: 1;
 
       &:not(:last-child) {
-        margin-right: 10px;
+        margin-right: 0;
       }
     }
   }
@@ -135,8 +136,7 @@
 
 .sidebar-header {
   position: relative;
-  padding-top: 20px;
-  padding-bottom: 20px;
+  padding: 8px 6px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -155,14 +155,17 @@
 }
 
 .sidebar-title {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   animation: slide-in ease 0.3s;
 }
 
 .sidebar-sub-title {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 400;
+  color: var(--muted-text);
+  margin-top: 2px;
   animation: slide-in ease 0.3s;
 }
 
@@ -170,18 +173,19 @@
   flex: 1;
   overflow: auto;
   overflow-x: hidden;
+  padding-right: 2px;
 }
 
 .chat-item {
-  padding: 10px 14px;
-  background-color: var(--white);
+  padding: 9px 12px;
+  background-color: transparent;
   border-radius: 10px;
-  margin-bottom: 10px;
-  box-shadow: var(--card-shadow);
-  transition: background-color 0.3s ease;
+  margin-bottom: 4px;
+  box-shadow: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
   cursor: pointer;
   user-select: none;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   position: relative;
   content-visibility: auto;
 }
@@ -191,14 +195,26 @@
 }
 
 .chat-item-selected {
-  border-color: var(--primary);
+  background-color: var(--hover-color);
+  border-color: transparent;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background-color: var(--primary);
+  }
 }
 
 .chat-item-title {
-  font-size: 14px;
-  font-weight: bolder;
+  font-size: 13.5px;
+  font-weight: 500;
   display: block;
-  width: calc(100% - 15px);
+  width: calc(100% - 22px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -207,16 +223,20 @@
 
 .chat-item-delete {
   position: absolute;
-  top: 0;
-  right: 0;
-  transition: all ease 0.3s;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  transition: opacity 0.2s ease;
   opacity: 0;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .chat-item:hover > .chat-item-delete {
-  opacity: 0.5;
-  transform: translateX(-4px);
+  opacity: 0.55;
+  transform: translateY(-50%);
 }
 
 .chat-item:hover > .chat-item-delete:hover {
@@ -226,9 +246,9 @@
 .chat-item-info {
   display: flex;
   justify-content: space-between;
-  color: rgb(166, 166, 166);
-  font-size: 12px;
-  margin-top: 8px;
+  color: var(--muted-text);
+  font-size: 11px;
+  margin-top: 4px;
   animation: slide-in ease 0.3s;
 }
 
@@ -324,15 +344,19 @@
 .sidebar-tail {
   display: flex;
   justify-content: space-between;
-  padding-top: 20px;
+  align-items: center;
+  padding-top: 12px;
+  margin-top: 8px;
+  border-top: var(--border-in-light);
 }
 
 .sidebar-actions {
   display: inline-flex;
+  gap: 8px;
 }
 
 .sidebar-action:not(:last-child) {
-  margin-right: 15px;
+  margin-right: 0;
 }
 
 .loading-content {
