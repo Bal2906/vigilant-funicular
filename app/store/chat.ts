@@ -313,6 +313,7 @@ export const useChatStore = createPersistStore(
 
           session.mask = {
             ...mask,
+            context: mask.context.map((m) => ({ ...m })),
             modelConfig: {
               ...globalModelConfig,
               ...mask.modelConfig,

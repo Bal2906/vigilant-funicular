@@ -10,6 +10,7 @@ import React, {
 } from "react";
 
 import SendWhiteIcon from "../icons/send-white.svg";
+import AddIcon from "../icons/add.svg";
 import BrainIcon from "../icons/brain.svg";
 import RenameIcon from "../icons/rename.svg";
 import EditIcon from "../icons/rename.svg";
@@ -1715,6 +1716,18 @@ function _Chat() {
             </div>
           </div>
           <div className="window-actions">
+            <div className="window-action-button">
+              <IconButton
+                icon={<AddIcon />}
+                bordered
+                title={`Nuevo chat con ${session.mask.name}`}
+                aria={`Nuevo chat con ${session.mask.name}`}
+                onClick={() => {
+                  chatStore.newSession(session.mask);
+                  showToast(`Nuevo chat con ${session.mask.name}`);
+                }}
+              />
+            </div>
             <div className="window-action-button">
               <IconButton
                 icon={<ReloadIcon />}
